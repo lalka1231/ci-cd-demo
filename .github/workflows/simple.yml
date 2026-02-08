@@ -1,0 +1,22 @@
+on: push
+
+jobs:
+  проверка:
+    runs-on: ubuntu-latest
+steps:
+- name: 📥 Забираем код
+      uses: actions/checkout@v4
+- name: ⚙️ Устанавливаем Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+- name: 🏗️ Компилируем
+      run: |
+        echo "Начинаю компиляцию..."
+        go build -v .
+        echo "✅ Компилируется!"
+- name: 🧪 Тестируем
+      run: |
+        echo "Запускаю тесты..."
+        go test -v .
+        echo "✅ Тесты прошли!"

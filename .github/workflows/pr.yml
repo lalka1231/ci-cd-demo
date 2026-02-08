@@ -1,0 +1,32 @@
+name: Пайплайн для Pull Request
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  качество:
+    runs-on: ubuntu-latest
+    
+    steps:
+- name: 📥 Забираем код
+      uses: actions/checkout@v4
+  - name: ⚙️ Устанавливаем Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+ - name: 🏗️ Собираем
+      run: go build .
+ - name: 📝 Проверяем код
+      run: |
+        echo "Проверяю форматирование..."
+        go fmt -n .
+ - name: 🧪 Запускаем тесты
+      run: go test ./...
+ - name: 🎉 Результат
+      if: success()
+      run: |
+        echo "========================================"
+        echo "🎉 ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ!"
+        echo "Код можно мержить!"
+        echo "========================================"
