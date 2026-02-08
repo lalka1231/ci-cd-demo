@@ -1,22 +1,24 @@
-on: push
+name: Простой пайплайн
+
+on:
+  push:
+    branches: ["main", "dev", "feature/**"]
 
 jobs:
-  проверка:
+  build-and-test:
     runs-on: ubuntu-latest
-steps:
-- name: 📥 Забираем код
+    
+    steps:
+    - name: Checkout code
       uses: actions/checkout@v4
-- name: ⚙️ Устанавливаем Go
+    
+    - name: Setup Go
       uses: actions/setup-go@v4
       with:
         go-version: '1.21'
-- name: 🏗️ Компилируем
-      run: |
-        echo "Начинаю компиляцию..."
-        go build -v .
-        echo "✅ Компилируется!"
-- name: 🧪 Тестируем
-      run: |
-        echo "Запускаю тесты..."
-        go test -v .
-        echo "✅ Тесты прошли!"
+    
+    - name: Build
+      run: go build .
+    
+    - name: Test
+      run: go test -v .
