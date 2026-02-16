@@ -1,0 +1,45 @@
+
+cat > .github/workflows/extra.yml << 'EOF'
+name: Дополнительный пайплайн
+
+on: 
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  проверка-качества:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Забираем код
+      uses: actions/checkout@v4
+    
+    - name: ⚙️ Устанавливаем Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+    
+    - name: 📦 Проверяем зависимости
+      run: go mod tidy && go mod verify
+    
+    - name: 🏗️ Компилируем
+      run: go build -v .
+    
+    - name: 🧪 Запускаем тесты
+      run: go test -v ./...
+    
+    - name: 📊 Проверка покрытия
+      run: go test -coverprofile=coverage.out ./... && go tool cover -func=coverage.out
+    
+    - name: ✨ Форматирование
+      run: |
+        if [ -n "$(gofmt -l .)" ]; then
+          echo "❌ Найдены неотформатированные файлы:"
+          gofmt -l .
+          exit 1
+        else
+          echo "✅ Все файлы отформатированы правильно"
+        fi
+EOF
